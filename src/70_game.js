@@ -798,6 +798,11 @@ class Game {
       if (e.type === 'tow') { this.hud.toast('The tow bar snapped! Back up to the truck to put it back on', 'bad', 3.6); continue; }
       this.hud.toast(e.msg, e.cls);
     }
+    for (const e of this.sim.events) {
+      if (e.type === 'puncture') { this.hud.toast(e.msg, e.cls, 3.2); continue; }
+      if (e.type === 'flat') { this.hud.toast(e.msg, e.cls, 3.2); continue; }
+      if (e.type === 'shredded') { this.hud.toast(e.msg, e.cls, 3.6); continue; }
+    }
     this.sim.events.length = 0;
     // wrecked at 100% damage: the engine dies and stays dead until a workshop sees to it
     if (tr.damage >= 100 && !tr.dead) {

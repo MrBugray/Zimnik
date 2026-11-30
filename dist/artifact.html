@@ -31,10 +31,10 @@ button{font-family:inherit;color:inherit;border:0;padding:0;margin:0;background:
 .chip{height:calc(var(--u)*7);padding:0 calc(var(--u)*2.6);border:calc(var(--u)*.6) solid var(--ink);border-radius:calc(var(--u)*1.4);background:linear-gradient(180deg,var(--plateA),var(--plateB));color:#2a2520;font-weight:700;font-size:calc(var(--u)*4);display:flex;align-items:center;white-space:nowrap}
 /* toasts */
 #toasts{position:absolute;left:50%;top:calc(var(--u)*15.5);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*1.2)}
-.toast{padding:calc(var(--u)*1.2) calc(var(--u)*3);border:calc(var(--u)*.5) solid var(--ink);border-radius:calc(var(--u)*1.4);background:rgba(232,225,211,.94);color:#2a2520;font-weight:700;font-size:calc(var(--u)*4);white-space:nowrap;transition:opacity .4s,transform .4s}
-.toast.warn{background:rgba(246,196,92,.96)}
-.toast.bad{background:rgba(222,104,80,.96);color:#2a0c05}
-.toast.good{background:rgba(160,214,120,.96);color:#14260a}
+.toast{padding:calc(var(--u)*1.2) calc(var(--u)*3);border:calc(var(--u)*.5) solid var(--ink);border-radius:calc(var(--u)*1.4);background:rgba(232,225,211,.7);color:#2a2520;font-weight:700;font-size:calc(var(--u)*4);white-space:nowrap;transition:opacity .4s,transform .4s; backdrop-filter:blur(2px)}
+.toast.warn{background:rgba(246,196,92,.7)}
+.toast.bad{background:rgba(222,104,80,.7);color:#2a0c05}
+.toast.good{background:rgba(160,214,120,.7);color:#14260a}
 .toast.out{opacity:0;transform:translateY(calc(var(--u)*-2))}
 /* fork card */
 #fork{position:absolute;left:calc(var(--u)*2.5 + var(--sl));top:calc(var(--u)*22 + var(--st));padding:calc(var(--u)*1.6) calc(var(--u)*1.8);border:calc(var(--u)*.6) solid var(--ink);border-radius:calc(var(--u)*2);background:linear-gradient(180deg,#4d4a43,#34312c);box-shadow:0 calc(var(--u)*1) 0 rgba(0,0,0,.35);max-width:96vw}
@@ -422,12 +422,12 @@ const GATES = {
 function gateOf(gb) { const id = gb.id || gb; return GATES[id] || GATES[id + '_' + KNOB_PREF.sk12] || GATES.g5cc; }
 function revLabel(gate, i) { const n = gate.revs ? gate.revs.length : 1; return gate.revLabels ? gate.revLabels[i] : n > 1 ? 'R' + (i + 1) : 'R'; }
 const TIRES = {
-  mil: { name: 'Military cross-country', trucks: ['bars'], price: 0, grip: [1.05, 1.10, 0.95, 0.98, 1.08, 1.0, 1.0, 0.95], roll: 1.05, wear: 1.0, look: 'mil', desc: 'Stock. Good all round in snow.' },
-  at: { name: 'All-terrain', trucks: ['cc', 'sk'], price: 0, grip: [1, 1, 1, 1, 1, 1, 1, 1], roll: 1, wear: 1, look: 'at', desc: 'Stock. Balanced everywhere.' },
-  mt: { name: 'Mud-terrain', trucks: ['cc', 'bars', 'sk'], price: 2200, grip: [1.08, 1.18, 0.85, 0.95, 1.14, 1.06, 0.98, 0.92], roll: 1.15, wear: 1.2, look: 'mt', desc: 'Big lugs bite deep snow and ruts. Poor on ice.' },
-  win: { name: 'Studded winter', trucks: ['cc', 'bars', 'sk'], price: 2600, grip: [1.06, 1.0, 2.1, 0.96, 1.0, 0.94, 1.05, 1.0], roll: 1.05, wear: 1.1, look: 'win', desc: 'Studs grip ice. Average in deep snow.' },
-  hwy: { name: 'Highway', trucks: ['cc', 'sk'], price: 1200, grip: [0.86, 0.8, 0.92, 1.08, 0.85, 1.0, 1.05, 1.12], roll: 0.85, wear: 0.8, look: 'hwy', desc: 'Low rolling resistance, weak off-road.' },
-  chains: { name: 'Snow chains', trucks: ['cc', 'bars', 'sk'], price: 900, grip: [1.2, 1.15, 2.8, 0.9, 1.15, 0.86, 0.9, 0.8], roll: 1.25, wear: 2.5, look: 'chain', maxKmh: 45, desc: 'Best on ice and snow. Over 45 km/h on rock or concrete they tear.' },
+  mil: { name: 'Military cross-country', trucks: ['bars'], price: 0, grip: [1.05, 1.10, 0.95, 0.98, 1.08, 1.0, 1.0, 0.95], roll: 1.05, wear: 1.0, durability: 12, look: 'mil', desc: 'Stock. Good all round in snow.' },
+  at: { name: 'All-terrain', trucks: ['cc', 'sk'], price: 0, grip: [1, 1, 1, 1, 1, 1, 1, 1], roll: 1, wear: 1, durability: 10, look: 'at', desc: 'Stock. Balanced everywhere.' },
+  mt: { name: 'Mud-terrain', trucks: ['cc', 'bars', 'sk'], price: 2200, grip: [1.08, 1.18, 0.85, 0.95, 1.14, 1.06, 0.98, 0.92], roll: 1.15, wear: 1.2, durability: 14, look: 'mt', desc: 'Big lugs bite deep snow and ruts. Poor on ice.' },
+  win: { name: 'Studded winter', trucks: ['cc', 'bars', 'sk'], price: 2600, grip: [1.06, 1.0, 2.1, 0.96, 1.0, 0.94, 1.05, 1.0], roll: 1.05, wear: 1.1, durability: 8, look: 'win', desc: 'Studs grip ice. Average in deep snow.' },
+  hwy: { name: 'Highway', trucks: ['cc', 'sk'], price: 1200, grip: [0.86, 0.8, 0.92, 1.08, 0.85, 1.0, 1.05, 1.12], roll: 0.85, wear: 0.8, durability: 6, look: 'hwy', desc: 'Low rolling resistance, weak off-road.' },
+  chains: { name: 'Snow chains', trucks: ['cc', 'bars', 'sk'], price: 900, grip: [1.2, 1.15, 2.8, 0.9, 1.15, 0.86, 0.9, 0.8], roll: 1.25, wear: 2.5, durability: 5, look: 'chain', maxKmh: 45, desc: 'Best on ice and snow. Over 45 km/h on rock or concrete they tear.' },
 };
 const LIFTS = {
   // dr: tire radius added to the stock size (Polaris pickup 35", flatbed 37.5"); on the pickup a lift brings the
@@ -2144,7 +2144,7 @@ class Truck {
       wb.createFixture(planck.Circle(r), { density: this.wheelMass / (Math.PI * r * r), friction: 0.9, restitution: 0, filterGroupIndex: this.group, filterCategoryBits: CAT_WHEEL, filterMaskBits: CAT_GROUND, userData: { k: 'wheel', i, tr: this } });
       const j = w.createJoint(planck.WheelJoint({ frequencyHz: this.hz[i], dampingRatio: this.damp, enableMotor: false }, ch, wb, p, axis));
       const mass = wb.getMass(), I0 = wb.getInertia();
-      return { body: wb, joint: j, ax: axx, front: i === 0, touch: false, surf: S_SNOW, load: this.mass * G / s.axles.length, sink: 0, bc: 0, slip: 0, rollT: 0, omega: 0, vt: 0, vg: 0, bump: 0, mu: 0.4, trav: 0, mass, I0, Icur: I0, flat: false };
+      return { body: wb, joint: j, ax: axx, front: i === 0, touch: false, surf: S_SNOW, load: this.mass * G / s.axles.length, sink: 0, bc: 0, slip: 0, rollT: 0, omega: 0, vt: 0, vg: 0, bump: 0, mu: 0.4, trav: 0, mass, I0, Icur: I0, flat: false, punctured: false, shredded: false, pressure: this.pressure, tdmg: 0 };
     });
     this.drivenAll = this.wheels; this.drivenRear = this.wheels.filter(q => !q.front); this.driven = this.drivenRear;
     this.buildCargo(cargo, cargoLeft);
@@ -2308,6 +2308,7 @@ class Truck {
     w.touch = true; w.surf = si; w.mu = mu;
     contact.setFriction(mu);
   }
+  // a suspension/tire hit (pothole, rock, curb): damages springs and tires only, never the chassis body
   impact(part, imp) {
     let n = 0; const ni = imp.normalImpulses; for (let i = 0; i < ni.length; i++) n += ni[i];
     const dv = n / this.mass;
@@ -2317,9 +2318,46 @@ class Truck {
       const front = part.p === 'hood' || part.p === 'bumper' || part.p === 'nose' || part.p === 'head';
       let d = (dv - 0.6) * 4.5;
       if (front && this.addons.bullbar) d *= 0.35;
-      this.damage = Math.min(100, this.damage + d); this.hitT = 0.35;
-      if (d > 1.2 && this.isPlayer) this.sim.emit('hit', 'Hard hit! Damage ' + Math.round(this.damage) + '%', 'warn');
+      // suspension wear instead of body damage
+      this.wear.springs = Math.min(1, this.wear.springs + d * 0.0015);
+      this.hitT = 0.35;
+      // tire damage per wheel: figure out which wheel took the hit from the contact point
+      const cx = imp.bodyA === this.chassis ? imp.getWorldManifold(WM_SCRATCH).points[0].x : imp.getWorldManifold(WM_SCRATCH).points[0].x;
+      // nearest wheel to the impact
+      let nearest = null, nd = 1e9;
+      for (const w of this.wheels) { const dx = Math.abs(w.body.getPosition().x - cx); if (dx < nd) { nd = dx; nearest = w; } }
+      if (nearest) { this.tireHit(nearest, d); }
       if (this.isPlayer) this.sim.emit('sfx', 'thud');
+    }
+  }
+  // apply tire damage from an impact: can puncture based on durability, speed and surface
+  tireHit(w, d) {
+    if (w.shredded) return;
+    const dur = this.tire.durability || 10;
+    const spd = Math.abs(this.vF);
+    const surf = w.surf || S_SNOW;
+    // rock and slabs are hardest on tires; deep snow is softest
+    let hard = 1.0;
+    if (surf === S_ROCK || surf === S_SLABS) hard = 1.6;
+    else if (surf === S_ICE) hard = 1.1;
+    else if (surf === S_DEEP) hard = 0.5;
+    // faster = more likely to puncture; higher durability = less likely
+    const chance = (d * 0.15) * hard * (1 + spd / 20) * (14 - dur) / 14;
+    if (Math.random() < chance) {
+      if (!w.punctured) {
+        w.punctured = true;
+        w.pressure = this.pressure * 0.5;
+        if (this.isPlayer) this.sim.emit('puncture', 'Puncture! ' + (w.front ? 'Front' : 'Rear') + ' wheel losing pressure', 'bad');
+      } else {
+        // already punctured: more damage shreds the tire
+        w.shredded = true;
+        w.pressure = 0;
+        if (this.isPlayer) this.sim.emit('shredded', 'Tire shredded! Needs replacement', 'bad');
+      }
+    } else {
+      // minor wear even without puncture
+      w.tdmg = Math.min(1, w.tdmg + d * 0.0002);
+      this.wear.tires = Math.min(1, this.wear.tires + d * 0.0001);
     }
   }
   // ---------- per-step ----------
@@ -2502,6 +2540,22 @@ class Truck {
       w.load = lerp(w.load, spring + this.wheelMass * G, 0.25);
       const vb = w.body.getLinearVelocity(), vg = vb.x * fwd.x + vb.y * fwd.y;
       w.vt = -w.body.getAngularVelocity() * this.r; w.slip = w.vt - vg; w.vg = vg;
+      // slow tire pressure leak when punctured
+      if (w.punctured && !w.shredded) {
+        // leak faster at high speed, slower at low speed
+        const leakRate = 0.002 * Math.max(0.1, Math.abs(this.vF) / 10);
+        w.pressure = Math.max(0.1, w.pressure - leakRate * dt);
+        if (w.pressure <= 0.2 && !w.flatWarned) {
+          w.flatWarned = true;
+          if (this.isPlayer) this.sim.emit('flat', 'Flat tire! ' + (w.front ? 'Front' : 'Rear') + ' wheel pressure near zero', 'bad');
+        }
+      } else if (w.flatWarned) {
+        w.flatWarned = false;
+      }
+      // when pressure drops very low, stats reduce
+      if (w.pressure < 0.5) {
+        w.touch = false; // reduce grip
+      }
       if (w.touch) {
         const S = SURF[w.surf], x = w.cpx !== undefined ? w.cpx : w.body.getPosition().x;
         let soft = sim.course.softAt(x);
@@ -7971,6 +8025,11 @@ class Game {
       if (e.type === 'sfx') { this.sound.sfx(e.msg); continue; }
       if (e.type === 'tow') { this.hud.toast('The tow bar snapped! Back up to the truck to put it back on', 'bad', 3.6); continue; }
       this.hud.toast(e.msg, e.cls);
+    }
+    for (const e of this.sim.events) {
+      if (e.type === 'puncture') { this.hud.toast(e.msg, e.cls, 3.2); continue; }
+      if (e.type === 'flat') { this.hud.toast(e.msg, e.cls, 3.2); continue; }
+      if (e.type === 'shredded') { this.hud.toast(e.msg, e.cls, 3.6); continue; }
     }
     this.sim.events.length = 0;
     // wrecked at 100% damage: the engine dies and stays dead until a workshop sees to it

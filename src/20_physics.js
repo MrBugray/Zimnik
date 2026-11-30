@@ -260,7 +260,7 @@ class Truck {
       wb.createFixture(planck.Circle(r), { density: this.wheelMass / (Math.PI * r * r), friction: 0.9, restitution: 0, filterGroupIndex: this.group, filterCategoryBits: CAT_WHEEL, filterMaskBits: CAT_GROUND, userData: { k: 'wheel', i, tr: this } });
       const j = w.createJoint(planck.WheelJoint({ frequencyHz: this.hz[i], dampingRatio: this.damp, enableMotor: false }, ch, wb, p, axis));
       const mass = wb.getMass(), I0 = wb.getInertia();
-      return { body: wb, joint: j, ax: axx, front: i === 0, touch: false, surf: S_SNOW, load: this.mass * G / s.axles.length, sink: 0, bc: 0, slip: 0, rollT: 0, omega: 0, vt: 0, vg: 0, bump: 0, mu: 0.4, trav: 0, mass, I0, Icur: I0, flat: false };
+      return { body: wb, joint: j, ax: axx, front: i === 0, touch: false, surf: S_SNOW, load: this.mass * G / s.axles.length, sink: 0, bc: 0, slip: 0, rollT: 0, omega: 0, vt: 0, vg: 0, bump: 0, mu: 0.4, trav: 0, mass, I0, Icur: I0, flat: false, punctured: false, shredded: false, pressure: this.pressure, tdmg: 0 };
     });
     this.drivenAll = this.wheels; this.drivenRear = this.wheels.filter(q => !q.front); this.driven = this.drivenRear;
     this.buildCargo(cargo, cargoLeft);
@@ -424,6 +424,7 @@ class Truck {
     w.touch = true; w.surf = si; w.mu = mu;
     contact.setFriction(mu);
   }
+  // a suspension/tire hit (pothole, rock, curb): damages springs and tires only, never the chassis body
   impact(part, imp) {
     let n = 0; const ni = imp.normalImpulses; for (let i = 0; i < ni.length; i++) n += ni[i];
     const dv = n / this.mass;
@@ -433,9 +434,46 @@ class Truck {
       const front = part.p === 'hood' || part.p === 'bumper' || part.p === 'nose' || part.p === 'head';
       let d = (dv - 0.6) * 4.5;
       if (front && this.addons.bullbar) d *= 0.35;
-      this.damage = Math.min(100, this.damage + d); this.hitT = 0.35;
-      if (d > 1.2 && this.isPlayer) this.sim.emit('hit', 'Hard hit! Damage ' + Math.round(this.damage) + '%', 'warn');
+      // suspension wear instead of body damage
+      this.wear.springs = Math.min(1, this.wear.springs + d * 0.0015);
+      this.hitT = 0.35;
+      // tire damage per wheel: figure out which wheel took the hit from the contact point
+      const cx = imp.bodyA === this.chassis ? imp.getWorldManifold(WM_SCRATCH).points[0].x : imp.getWorldManifold(WM_SCRATCH).points[0].x;
+      // nearest wheel to the impact
+      let nearest = null, nd = 1e9;
+      for (const w of this.wheels) { const dx = Math.abs(w.body.getPosition().x - cx); if (dx < nd) { nd = dx; nearest = w; } }
+      if (nearest) { this.tireHit(nearest, d); }
       if (this.isPlayer) this.sim.emit('sfx', 'thud');
+    }
+  }
+  // apply tire damage from an impact: can puncture based on durability, speed and surface
+  tireHit(w, d) {
+    if (w.shredded) return;
+    const dur = this.tire.durability || 10;
+    const spd = Math.abs(this.vF);
+    const surf = w.surf || S_SNOW;
+    // rock and slabs are hardest on tires; deep snow is softest
+    let hard = 1.0;
+    if (surf === S_ROCK || surf === S_SLABS) hard = 1.6;
+    else if (surf === S_ICE) hard = 1.1;
+    else if (surf === S_DEEP) hard = 0.5;
+    // faster = more likely to puncture; higher durability = less likely
+    const chance = (d * 0.15) * hard * (1 + spd / 20) * (14 - dur) / 14;
+    if (Math.random() < chance) {
+      if (!w.punctured) {
+        w.punctured = true;
+        w.pressure = this.pressure * 0.5;
+        if (this.isPlayer) this.sim.emit('puncture', 'Puncture! ' + (w.front ? 'Front' : 'Rear') + ' wheel losing pressure', 'bad');
+      } else {
+        // already punctured: more damage shreds the tire
+        w.shredded = true;
+        w.pressure = 0;
+        if (this.isPlayer) this.sim.emit('shredded', 'Tire shredded! Needs replacement', 'bad');
+      }
+    } else {
+      // minor wear even without puncture
+      w.tdmg = Math.min(1, w.tdmg + d * 0.0002);
+      this.wear.tires = Math.min(1, this.wear.tires + d * 0.0001);
     }
   }
   // ---------- per-step ----------
@@ -618,6 +656,22 @@ class Truck {
       w.load = lerp(w.load, spring + this.wheelMass * G, 0.25);
       const vb = w.body.getLinearVelocity(), vg = vb.x * fwd.x + vb.y * fwd.y;
       w.vt = -w.body.getAngularVelocity() * this.r; w.slip = w.vt - vg; w.vg = vg;
+      // slow tire pressure leak when punctured
+      if (w.punctured && !w.shredded) {
+        // leak faster at high speed, slower at low speed
+        const leakRate = 0.002 * Math.max(0.1, Math.abs(this.vF) / 10);
+        w.pressure = Math.max(0.1, w.pressure - leakRate * dt);
+        if (w.pressure <= 0.2 && !w.flatWarned) {
+          w.flatWarned = true;
+          if (this.isPlayer) this.sim.emit('flat', 'Flat tire! ' + (w.front ? 'Front' : 'Rear') + ' wheel pressure near zero', 'bad');
+        }
+      } else if (w.flatWarned) {
+        w.flatWarned = false;
+      }
+      // when pressure drops very low, stats reduce
+      if (w.pressure < 0.5) {
+        w.touch = false; // reduce grip
+      }
       if (w.touch) {
         const S = SURF[w.surf], x = w.cpx !== undefined ? w.cpx : w.body.getPosition().x;
         let soft = sim.course.softAt(x);
