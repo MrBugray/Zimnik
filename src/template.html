@@ -140,6 +140,7 @@ button{font-family:inherit;color:inherit;border:0;padding:0;margin:0;background:
 #gTruck{display:flex;align-items:center;gap:calc(var(--u)*1.5);height:calc(var(--u)*10);padding:0 calc(var(--u)*1.5);border:calc(var(--u)*.6) solid var(--ink);border-radius:calc(var(--u)*1.8);background:linear-gradient(180deg,#4d4a43,#34312c)}
 #gTruck .arr{width:calc(var(--u)*8);height:calc(var(--u)*7);border:calc(var(--u)*.5) solid var(--ink);border-radius:calc(var(--u)*1.2);background:linear-gradient(180deg,#f6c25b,#d28f22);color:#3a2408;font-weight:700;font-size:calc(var(--u)*4.4)}
 #gTruck .nm{min-width:calc(var(--u)*36);max-width:calc(var(--u)*52);text-align:center;line-height:1;overflow:hidden}
+#gBack{margin-right:calc(var(--u)*2)}
 #gTruck .nm b{display:block;font-size:calc(var(--u)*5);color:#f3ead7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #gTruck .nm span{display:block;font-size:calc(var(--u)*3.2);color:#cfc5b2;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sp{flex:1}
@@ -259,7 +260,7 @@ button{font-family:inherit;color:inherit;border:0;padding:0;margin:0;background:
   </div>
 </div>
 <div id="garage" hidden>
-  <div id="gTop"><div id="gTruck" class="pe"><button class="arr" id="gPrev" aria-label="Previous truck">◀</button><div class="nm"><b id="gName"></b><span id="gCls"></span></div><button class="arr" id="gNext" aria-label="Next truck">▶</button></div>
+  <div id="gTop"><div id="gTruck" class="pe"><button id="gBack" class="arr">←</button><button class="arr" id="gPrev" aria-label="Previous truck">◀</button><div class="nm"><b id="gName"></b><span id="gCls"></span></div><button class="arr" id="gNext" aria-label="Next truck">▶</button></div>
   <div id="gLoc" class="chip"></div><div class="sp"></div><button id="gMap" class="btn light pe">Map</button><div id="gCash" class="chip">0 ₽</div><button id="gGo" class="btn amber pe">Jobs here ▶</button></div>
   <div id="gStats" class="pe"></div>
   <div id="gBottom" class="pe"><div id="gTabs"></div><div id="gCards"></div></div>

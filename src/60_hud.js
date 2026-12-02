@@ -44,7 +44,7 @@ class Hud {
     this.knob = new Knob(this);
     tap('bMenu', () => G.pause()); tap('bMap', () => G.openDriveMap()); tap('bAct', () => G.doAction());
     const gtap = (id, fn) => $(id).addEventListener('pointerdown', e => { e.preventDefault(); G.sound.init(); fn(); });
-    gtap('gPrev', () => G.switchTruck(-1)); gtap('gNext', () => G.switchTruck(1)); gtap('gGo', () => { if (!G.ownsTruck()) G.buyTruck(); else G.openJobs(); }); gtap('gMap', () => G.openMap('garage'));
+gtap('gBack', () => { this.showTitle(); }); gtap('gPrev', () => G.switchTruck(-1)); gtap('gNext', () => G.switchTruck(1)); gtap('gGo', () => { if (!G.ownsTruck()) G.buyTruck(); else G.openJobs(); }); gtap('gMap', () => G.openMap('garage'));
     this.tireSlider();
     window.addEventListener('keydown', e => this.key(e, true)); window.addEventListener('keyup', e => this.key(e, false));
     window.addEventListener('resize', () => this.resize());
