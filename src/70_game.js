@@ -161,7 +161,7 @@ class Game {
   buyTruck(id) {
     id = id || this.gid; const T = TRUCKS[id], price = T.price || 0;
     if (this.ownsTruck(id)) return;
-    if (this.cash < price) { this.hud.toast('Not enough put by for the ' + T.name + ' (' + money(price) + ')', 'warn', 3.2); return; }
+    if (this.cash < price) { this.hud.toast('Insufficient balance · need ' + money(price) + ', have ' + money(this.cash), 'warn', 3.2); return; }
     this.cash -= price; (this.data.ownedTrucks = this.data.ownedTrucks || {})[id] = 1;
     this.sound.sfx('good'); this.saveNow();
     this.hud.toast('The ' + T.name + ' is yours · −' + money(price), 'good', 3);
@@ -425,18 +425,18 @@ class Game {
     }
     if (!this.ownsTruck(this.gid)) return;
     if (act !== 'paint' && act !== 'num' && act !== 'wash' && !this.workshopHere()) { this.hud.toast('No workshop here. Parts and repairs at Camp No 7 or Sawmill No 3', 'warn', 3); return; }
-    if (act === 'buy') { const p = PARTCATS[cat][id]; if (this.cash < p.price) return; this.cash -= p.price; c.owned[cat + ':' + id] = 1; c.pcond[cat + ':' + id] = 1; c.parts[cat] = id; if (cat === 'cab') this.refitJob(this.gid); rebuild = true; this.sound.sfx('good'); }
+    if (act === 'buy') { const p = PARTCATS[cat][id]; if (this.cash < p.price) { this.hud.toast('Insufficient balance · need ' + money(p.price) + ', have ' + money(this.cash), 'warn', 3.2); return; } this.cash -= p.price; c.owned[cat + ':' + id] = 1; c.pcond[cat + ':' + id] = 1; c.parts[cat] = id; if (cat === 'cab') this.refitJob(this.gid); rebuild = true; this.sound.sfx('good'); }
     else if (act === 'fit') { c.parts[cat] = id; if (cat === 'cab') this.refitJob(this.gid); rebuild = true; this.sound.sfx('clunk'); }
     else if (act === 'addon') { c.addons[id] = !c.addons[id]; this.addonLinks(c, id); rebuild = true; this.sound.sfx('clunk'); }
-    else if (act === 'buyaddon') { const a = ADDONS[id]; if (this.cash < a.price || (a.needs && !this.ownsAddon(a.needs))) return; this.cash -= a.price; c.ownedAdd[id] = 1; c.addons[id] = true; this.addonLinks(c, id); rebuild = true; this.sound.sfx('good'); }
+    else if (act === 'buyaddon') { const a = ADDONS[id]; if (this.cash < a.price) { this.hud.toast('Insufficient balance · need ' + money(a.price) + ', have ' + money(this.cash), 'warn', 3.2); return; } if (a.needs && !this.ownsAddon(a.needs)) { this.hud.toast('Need the ' + ADDONS[a.needs].name + ' first', 'warn', 3.2); return; } this.cash -= a.price; c.ownedAdd[id] = 1; c.addons[id] = true; this.addonLinks(c, id); rebuild = true; this.sound.sfx('good'); }
     else if (act === 'paint') { c.paint[cat] = id; this.sound.sfx('click'); rebuild = !this.hubGarage; }
     else if (act === 'num') { c.paint.num = ((c.paint.num + (+id) - 1 + 99) % 99) + 1; rebuild = !this.hubGarage; }
     else if (act === 'repair' || act === 'repairall') {
       const cats = act === 'repairall' ? WEARCATS.concat(['body']) : [cat];
-      const cost = cats.reduce((s, k) => s + this.repairCost(k), 0); if (this.cash < cost) return; this.cash -= cost;
+      const cost = cats.reduce((s, k) => s + this.repairCost(k), 0); if (this.cash < cost) { this.hud.toast('Insufficient balance · need ' + money(cost) + ', have ' + money(this.cash), 'warn', 3.2); return; } this.cash -= cost;
       for (const k of cats) { if (k === 'body') c.body = 1; else c.pcond[k + ':' + c.parts[k]] = 1; }
       rebuild = true; this.sound.sfx('good');
-    } else if (act === 'wash') { if (this.cash < 60) return; this.cash -= 60; c.dirt = 0; this.sound.sfx('unload'); rebuild = !this.hubGarage; }
+    } else if (act === 'wash') { if (this.cash < 60) { this.hud.toast('Insufficient balance · need 60 ₽, have ' + money(this.cash), 'warn', 3.2); return; } this.cash -= 60; c.dirt = 0; this.sound.sfx('unload'); rebuild = !this.hubGarage; }
     if (rebuild) this.buildHub();
     this.saveNow(); this.hud.renderGarage();
   }
